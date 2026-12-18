@@ -250,3 +250,25 @@ Program order and waits must match the manual table above.
 | 8. redo | [Vacunación, Control, Desparasitación] | [add Desparasitación \| add Control \| add Vacunación] | [] |
 
 Step 8 returns `null` and does not change the history because `add C` cleared the redo stack. `undo()` and `redo()` on empty stacks return `null` without errors.
+
+---
+
+### Minireto 8
+
+#### Full simulation integration
+
+- Each completed attention is registered in the pet history through `Editor`.
+- Receptionist error: Nala's attention was registered under Lola by mistake, detected, corrected with `undo()`, then registered under Nala.
+- Safety validation: calling `callNext()` when the office/reception is empty returns `null` and prints a safe message (no failure).
+
+#### Engine structures
+
+| Structure | Principle | Use in Patitas | Main operations / complexity |
+| --- | --- | --- | --- |
+| `Node` | Sequential building block | Stores `data` and `next` reference for linked structures. | Create/access fields: O(1). |
+| `linkedList` | Sequential (singly linked) | Stores each pet's clinical history in order. | `addEnd`/`addBegining`: O(1); `search`/`insertAfter`/`delete`/`indexOf`/`insertAt`/`iterate`/`toArray`: O(n); `isEmpty`/`getSize`: O(1). |
+| `Queue` | FIFO | Reception turns; first arrival is attended first within a queue. | `enqueue`/`dequeue`/`peek`/`isEmpty`/`getSize`: O(1). |
+| `Stack` | LIFO | Undo/redo action history; last action is reverted first. | `push`/`pop`/`peek`/`isEmpty`/`getSize`: O(1). |
+| `clinicalRecord` (`Map` + lists) | Indexed access + sequential history | Indexes one linked history per pet name. | Map lookup/create + `addEnd`: O(1) average. |
+| `Reception` | Priority over two FIFOs | Urgency queue before general queue, FIFO inside each. | `registerArrival`/`callNext`/`hasWaitingTurns`: O(1). |
+| `Editor` | Reversible actions (two stacks) | Registers/removes attentions and supports undo/redo. | `add`/`undo`/`redo`: O(1) stack ops + list operation used; `remove`: O(n) to locate by condition. |
