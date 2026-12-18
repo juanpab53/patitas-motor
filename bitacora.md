@@ -162,3 +162,44 @@ Deleting the tail in a singly linked list requires traversing it because `queue`
 | Access attention number k | O(n) — it must traverse from `head` node by node until k. | O(1) — direct index access `array[k]`. |
 | Search | O(n) — `search` walks the list until the first match or `null`. | O(n) — linear scan (`find`/`indexOf`) checks elements until a match. |
 | Delete the first element | O(1) — move `head` to `head.next` and update `queue/size`. | O(n) — `shift` removes index 0 and shifts every remaining element left. |
+
+---
+
+### Minireto 5
+
+#### Queue state (FIFO)
+
+After enqueue Lola, Toby, Mía:
+
+    front                rear
+      ↓                    ↓
+    [Lola] -> [Toby] -> [Mía] -> null
+
+After one dequeue() (Lola leaves, returns Lola):
+
+    front      rear
+      ↓          ↓
+    [Toby] -> [Mía] -> null
+
+After dequeuing until empty:
+
+    front = null
+    rear = null
+    size = 0
+
+#### Complexity for Queue in Minireto 5
+
+| Operation | Queue (linked nodes) | Array (`push` / `shift`) |
+| --- | --- | --- |
+| `enqueue` / `push` | O(1) — links after `rear` and updates `rear`; no loop. | O(1) amortized — appends at the end. |
+| `dequeue` / `shift` | O(1) — moves `front` to `front.next`; no loop. | O(n) — `shift()` removes index 0 and reindexes every remaining element. |
+| `peek` / `[0]` | O(1) — reads `front.data`. | O(1) — direct index access. |
+| `isEmpty` | O(1) — checks `front === null`. | O(1) — checks `length === 0`. |
+| `getSize` / `length` | O(1) — reads stored counter. | O(1) — reads `length`. |
+
+#### Benchmark (100,000 turns)
+
+| Implementation | Enqueue | Dequeue |
+| --- | --- | --- |
+| Queue (linked nodes) | 34.652ms | 2.003ms |
+| Array (`push`/`shift`) | 18.188ms | 1.639ms |
