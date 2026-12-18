@@ -137,8 +137,16 @@ function correctNalaAttention(editor, attention) {
     editor.undo();
     trace.push("Second undo removed it again.");
 
-    editor.add("Nala", attention);
-    trace.push(`Correct registration added to Nala: ${formatAttention(attention)}`);
+    const nalaHistory = editor.record.records.get("Nala");
+    const alreadyRegistered = nalaHistory !== undefined
+        && nalaHistory.search((item) => formatAttention(item) === formatAttention(attention)) !== null;
+
+    if (alreadyRegistered) {
+        trace.push(`Correct registration already exists under Nala: ${formatAttention(attention)}`);
+    } else {
+        editor.add("Nala", attention);
+        trace.push(`Correct registration added to Nala: ${formatAttention(attention)}`);
+    }
 
     trace.push(`Lola history size: ${editor.record.records.get("Lola").getSize()}`);
     trace.push(`Nala history size: ${editor.record.records.get("Nala").getSize()}`);
