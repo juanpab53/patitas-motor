@@ -1,14 +1,16 @@
 const Reception = require("./Reception");
+const Editor = require("./Editor");
 
 const arrivals = [
-    { pet: "Toby", type: "general", reason: "Control de vacunas", arrivalTime: "08:00" },
-    { pet: "Max", type: "general", reason: "Revisión de piel", arrivalTime: "08:05" },
-    { pet: "Luna", type: "urgency", reason: "Intoxicación", arrivalTime: "08:10" },
-    { pet: "Simón", type: "general", reason: "Corte de uñas", arrivalTime: "08:20" },
-    { pet: "Kira", type: "urgency", reason: "Herida en pata", arrivalTime: "08:25" },
-    { pet: "Nala", type: "general", reason: "Desparasitación", arrivalTime: "08:40" },
-    { pet: "Rocky", type: "urgency", reason: "Dificultad para respirar", arrivalTime: "09:00" },
+    { pet: "Toby", type: "general", reason: "Control de vacunas", arrivalTime: "08:00", veterinarian: "Dr. Gómez", cost: 45000 },
+    { pet: "Max", type: "general", reason: "Revisión de piel", arrivalTime: "08:05", veterinarian: "Dra. Ríos", cost: 50000 },
+    { pet: "Luna", type: "urgency", reason: "Intoxicación", arrivalTime: "08:10", veterinarian: "Dra. Ríos", cost: 120000 },
+    { pet: "Simón", type: "general", reason: "Corte de uñas", arrivalTime: "08:20", veterinarian: "Dr. Gómez", cost: 20000 },
+    { pet: "Kira", type: "urgency", reason: "Herida en pata", arrivalTime: "08:25", veterinarian: "Dr. Gómez", cost: 80000 },
+    { pet: "Nala", type: "general", reason: "Desparasitación", arrivalTime: "08:40", veterinarian: "Dra. Ríos", cost: 35000 },
+    { pet: "Rocky", type: "urgency", reason: "Dificultad para respirar", arrivalTime: "09:00", veterinarian: "Dra. Ríos", cost: 150000 },
 ];
+
 
 //Time in HH:MM format to minutes
 function toMinutes(time) {
@@ -23,10 +25,15 @@ function toTime(totalMinutes) {
     return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
+function formatAttention(attention) {
+    return `${attention.date} · ${attention.reason} · ${attention.veterinarian} · $${attention.cost}`;
+}
+
 function simulate(arrivals, attentionMinutes) {
 
     // Arrivals with time in minutes, order by scheduled time. Use map before sort to avoid modifying the original array.
     const reception = new Reception();
+    const editor = new Editor();
     const schedule = arrivals
         .map((turn) => ({ ...turn, arrivalMinutes: toMinutes(turn.arrivalTime) }))
         .sort((a, b) => a.arrivalMinutes - b.arrivalMinutes);
@@ -51,6 +58,22 @@ function simulate(arrivals, attentionMinutes) {
             const turn = reception.callNext();
             const startMinute = currentMinute;
             const waitMinutes = startMinute - turn.arrivalMinutes;
+            const attention = {
+                date: "Sábado",
+                reason: turn.reason,
+                veterinarian: turn.veterinarian,
+                cost: turn.cost,
+            };
+
+            if (turn.pet === "Nala") {
+                console.log("[Reception error] Nala's attention was registered under Lola by mistake.");
+                editor.add("Lola", attention);
+                console.log("[Correction] Undoing wrong registration...");
+                editor.undo();
+                console.log("[Correction] Registering the correct attention for Nala.");
+            }
+
+            editor.add(turn.pet, attention);
 
             report.push({
                 pet: turn.pet,
@@ -89,31 +112,50 @@ function simulate(arrivals, attentionMinutes) {
         }
     }
 
-    return report;
-}
+    return { report, editor, reception };
 
-// Shows the report and prints the average wait times by attention type.
-function printReport(report) {
-    const totals = { urgency: 0, general: 0 };
-    const counts = { urgency: 0, general: 0 };
+    // Shows the report and prints the average wait times by attention type.
+    function printReport(report) {
+        const totals = { urgency: 0, general: 0 };
+        const counts = { urgency: 0, general: 0 };
 
-    console.log("=== Morning attention report ===");
-    for (const item of report) {
-        console.log(
-            `${item.pet} (${item.type}) | arrival: ${item.arrivalTime} | attention: ${item.attentionTime} | wait: ${item.waitMinutes} min`
-        );
-        totals[item.type] += item.waitMinutes;
-        counts[item.type]++;
+        console.log("=== Morning attention report ===");
+        for (const item of report) {
+            console.log(
+                `${item.pet} (${item.type}) | arrival: ${item.arrivalTime} | attention: ${item.attentionTime} | wait: ${item.waitMinutes} min`
+            );
+            totals[item.type] += item.waitMinutes;
+            counts[item.type]++;
+        }
+
+        const urgencyAverage = counts.urgency === 0 ? 0 : totals.urgency / counts.urgency;
+        const generalAverage = counts.general === 0 ? 0 : totals.general / counts.general;
+
+        console.log(`\nUrgency average wait: ${urgencyAverage.toFixed(2)} min`);
+        console.log(`General average wait: ${generalAverage.toFixed(2)} min`);
     }
 
-    const urgencyAverage = counts.urgency === 0 ? 0 : totals.urgency / counts.urgency;
-    const generalAverage = counts.general === 0 ? 0 : totals.general / counts.general;
+    function printHistories(editor) {
+        console.log("\n=== Updated clinical histories ===");
 
-    console.log(`\nUrgency average wait: ${urgencyAverage.toFixed(2)} min`);
-    console.log(`General average wait: ${generalAverage.toFixed(2)} min`);
+        for (const [pet, history] of editor.record.records) {
+            console.log(`\n${pet}:`);
+            history.iterate((attention, index) => {
+                console.log(`  [${index}] ${formatAttention(attention)}`);
+            });
+        }
+    }
 }
 
-const report = simulate(arrivals, 20);
+const { report, editor, reception } = simulate(arrivals, 20);
 printReport(report);
+printHistories(editor);
+
+console.log("\n=== Safety validation ===");
+const nextTurn = reception.callNext();
+if (nextTurn === null) {
+    console.log("No pets waiting: the office is empty. No action taken.");
+}
+
 
 module.exports = { toMinutes, toTime, simulate };
