@@ -222,3 +222,10 @@ After dequeuing until empty:
 
 Expected order: Toby, Luna, Kira, Rocky, Max, Simón, Nala.  
 Expected averages: urgency = (10 + 15 + 0) / 3 = 8.33 min; general = (0 + 75 + 80 + 80) / 4 = 58.75 min.
+
+#### Program result comparison
+
+Program order and waits must match the manual table above.
+
+- Urgency average: 8.33 min
+- General average: 58.75 min

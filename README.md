@@ -11,6 +11,7 @@ Attention records (`date`, `reason`, `veterinarian`, `cost`) are registered per 
 
 ```bash
 node src/repot.js       # per-pet clinical report
+node src/simulation.js   # priority reception simulation
 node test/list.js       # linked list operation cases (add, insertAfter, delete)
 node test/nodes.js      # demo node chain and total cost
 node test/queue.js       # FIFO queue cases and 100000-turn benchmark
@@ -26,6 +27,8 @@ node test/queue.js       # FIFO queue cases and 100000-turn benchmark
 - **clinicalRecord** (`src/clinicalRecord.js`) — a `Map` keyed by pet name whose values are `linkedList` instances; `registerAttention(pet, attention)` creates the history if it does not exist and appends the attention with `addEnd`.
 - **Attention** — plain object `{ date, reason, veterinarian, cost }`.
 - **Array** — `petsData` in `src/report.js` holds the seed records grouped by pet name.
+- **Reception** (`src/Reception.js`) — manages two `Queue` instances (`emergencyQueue`, `generalQueue`); `registerArrival(turn)` enqueues by type and `callNext()` prioritizes urgencies while preserving FIFO inside each type.
+- **Simulation** (`src/simulation.js`) — event-based morning simulation (minutes), reports arrival/attention/wait per pet and average wait by type.
 
 The last vaccination in the report is obtained with search, not by index.
 
@@ -40,6 +43,8 @@ patitas-motor/
 │   ├── linkedList.js
 │   ├── clinicalRecord.js
 │   ├── Queue.js
+│   ├── Reception.js
+│   ├── simulation.js
 │   └── report.js
 └── test/
     ├── nodes.js
