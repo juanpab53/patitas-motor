@@ -203,3 +203,22 @@ After dequeuing until empty:
 | --- | --- | --- |
 | Queue (linked nodes) | 34.652ms | 2.003ms |
 | Array (`push`/`shift`) | 18.188ms | 1.639ms |
+
+---
+
+### Minireto 6
+
+#### Manual trace (one office, 20 min per attention)
+
+| Arrival | Pet | Type | Attention starts | Wait (min) |
+| ---: | --- | --- | ---: | ---: |
+| 08:00 | Toby | General | 08:00 | 0 |
+| 08:05 | Max | General | 09:20 | 75 |
+| 08:10 | Luna | Urgency | 08:20 | 10 |
+| 08:20 | Simón | General | 09:40 | 80 |
+| 08:25 | Kira | Urgency | 08:40 | 15 |
+| 08:40 | Nala | General | 10:00 | 80 |
+| 09:00 | Rocky | Urgency | 09:00 | 0 |
+
+Expected order: Toby, Luna, Kira, Rocky, Max, Simón, Nala.  
+Expected averages: urgency = (10 + 15 + 0) / 3 = 8.33 min; general = (0 + 75 + 80 + 80) / 4 = 58.75 min.
