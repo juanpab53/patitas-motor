@@ -1,5 +1,5 @@
-const linkedList = require("../src/linkedList");
-const Node = require("../src/Node");
+const linkedList = require("../src/structure/linkedList");
+const Node = require("../src/structure/Node");
 const { attention1, attention2, attention3, attention4, missingAttention } = require("./nodes");
 
 function buildList(values) {
@@ -107,3 +107,83 @@ runCase("10. Delete the only node", [attention1], "delete", [attention1]);
 runCase("11. Delete the head", [attention1, attention2, attention3], "delete", [attention1]);
 runCase("12. Delete the tail", [attention1, attention2, attention3], "delete", [attention3]);
 runCase("13. Delete a node that doesn't exist", [attention1, attention2, attention3], "delete", [missingAttention]);
+
+const petHistories = {
+    Lola: [
+        { date: "02/02", reason: "Vacunación", veterinarian: "Dra. Ríos", cost: 85000 },
+        { date: "15/03", reason: "Control de peso", veterinarian: "Dr. Gómez", cost: 40000 },
+        { date: "20/05", reason: "Limpieza dental", veterinarian: "Dra. Ríos", cost: 150000 },
+    ],
+    Toby: [
+        { date: "10/01", reason: "Consulta por cojera", veterinarian: "Dr. Gómez", cost: 60000 },
+        { date: "12/01", reason: "Radiografía de pata", veterinarian: "Dr. Gómez", cost: 120000 },
+        { date: "05/04", reason: "Vacunación", veterinarian: "Dra. Ríos", cost: 85000 },
+    ],
+    Mía: [
+        { date: "18/02", reason: "Esterilización", veterinarian: "Dra. Ríos", cost: 280000 },
+        { date: "25/02", reason: "Control posquirúrgico", veterinarian: "Dra. Ríos", cost: 0 },
+    ],
+};
+
+function countIterative(list) {
+    let current = list.head;
+    let total = 0;
+
+    while (current !== null) {
+        total++;
+        current = current.next;
+    }
+
+    return total;
+}
+
+function compareRecursiveMethods(pet, values) {
+    const list = buildList(values);
+    const hasVaccination = (attention) => attentionData(attention).reason.includes("Vacunación");
+
+    let iterativeCost = 0;
+    list.iterate((attention) => {
+        iterativeCost += attentionData(attention).cost;
+    });
+
+    const iterativeReverse = list.toArray().reverse().map(formatSummary);
+    const recursiveReverse = [];
+    list.printReverse((attention) => recursiveReverse.push(formatSummary(attention)));
+
+    const iterativeFound = list.search(hasVaccination);
+    const recursiveFound = list.recursiveSearch(hasVaccination);
+
+    console.log(`\n=== ${pet}: recursive vs iterative ===`);
+    console.log(`Size: ${list.getSize()} / ${list.recursiveSize()}`);
+    console.log(`Total cost: ${iterativeCost} / ${list.recursiveTotalCost()}`);
+    console.log(`Vaccination match equal: ${iterativeFound === recursiveFound}`);
+    console.log(`Reverse order equal: ${JSON.stringify(iterativeReverse) === JSON.stringify(recursiveReverse)}`);
+    for (const line of recursiveReverse) {
+        console.log(`  ${line}`);
+    }
+}
+
+for (const [pet, values] of Object.entries(petHistories)) {
+    compareRecursiveMethods(pet, values);
+}
+
+console.log("\n=== 100,000 nodes call stack test ===");
+const largeList = new linkedList();
+
+for (let index = 0; index < 100000; index++) {
+    largeList.addEnd({
+        date: `D${index}`,
+        reason: `Generated attention ${index}`,
+        veterinarian: "Dr. Test",
+        cost: 1,
+    });
+}
+
+console.log(`Cached size: ${largeList.getSize()}`);
+console.log(`Iterative traversal size: ${countIterative(largeList)}`);
+
+try {
+    console.log(`Recursive size: ${largeList.recursiveSize()}`);
+} catch (error) {
+    console.log(`Recursive size error: ${error.name}: ${error.message}`);
+}

@@ -1,4 +1,4 @@
-const Queue = require("./Queue");
+const Queue = require("../structure/Queue");
 
 class Reception {
     constructor() {

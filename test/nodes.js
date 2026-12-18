@@ -1,4 +1,4 @@
-const Node = require("../src/Node");
+const Node = require("../src/structure/Node");
 
 const attention1 = new Node({
     date: "02/02",
@@ -48,9 +48,6 @@ function show(current){
     }
 }
 
-show(head)
-
-
 function calculateCost(current){
     let total = 0
     while(current !== null){
@@ -60,7 +57,10 @@ function calculateCost(current){
     console.log(total)
 }
 
-calculateCost(head)
+if (require.main === module) {
+    show(head)
+    calculateCost(head)
+}
 
 module.exports = {
     attention1,

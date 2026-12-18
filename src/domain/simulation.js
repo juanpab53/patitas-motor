@@ -11,7 +11,6 @@ const arrivals = [
     { pet: "Rocky", type: "urgency", reason: "Dificultad para respirar", arrivalTime: "09:00", veterinarian: "Dra. Ríos", cost: 150000 },
 ];
 
-
 //Time in HH:MM format to minutes
 function toMinutes(time) {
     const [hours, minutes] = time.split(":").map(Number);
@@ -29,16 +28,22 @@ function formatAttention(attention) {
     return `${attention.date} · ${attention.reason} · ${attention.veterinarian} · $${attention.cost}`;
 }
 
-function simulate(arrivals, attentionMinutes) {
+function simulate(sourceArrivals, attentionMinutes, options = {}) {
 
     // Arrivals with time in minutes, order by scheduled time. Use map before sort to avoid modifying the original array.
+    const { injectCorrection = false } = options;
     const reception = new Reception();
     const editor = new Editor();
-    const schedule = arrivals
+    const schedule = sourceArrivals
         .map((turn) => ({ ...turn, arrivalMinutes: toMinutes(turn.arrivalTime) }))
         .sort((a, b) => a.arrivalMinutes - b.arrivalMinutes);
 
-    const report = [];                              // results of the simulation
+    if (schedule.length === 0) {
+        return { report: [], editor, reception, trace: [] };
+    }
+
+    const report = [];
+    const trace = [];                             // results of the simulation
     let currentMinute = schedule[0].arrivalMinutes; // "clock" of the simulation (starts at the first arrival)
     let nextArrivalIndex = 0;                       // next arrival index in the schedule that hasn't been registered yet
     let officeFreeAt = currentMinute;               // minute when the office becomes free
@@ -65,15 +70,16 @@ function simulate(arrivals, attentionMinutes) {
                 cost: turn.cost,
             };
 
-            if (turn.pet === "Nala") {
-                console.log("[Reception error] Nala's attention was registered under Lola by mistake.");
+            if (injectCorrection && turn.pet === "Nala") {
+                trace.push("[Reception error] Nala's attention was registered under Lola by mistake.");
                 editor.add("Lola", attention);
-                console.log("[Correction] Undoing wrong registration...");
+                trace.push("[Correction] Undoing wrong registration...");
                 editor.undo();
-                console.log("[Correction] Registering the correct attention for Nala.");
+                trace.push("[Correction] Registering the correct attention for Nala.");
             }
 
             editor.add(turn.pet, attention);
+            trace.push(`${turn.pet} (${turn.type}) attended at ${toTime(startMinute)} | wait ${waitMinutes} min`);
 
             report.push({
                 pet: turn.pet,
@@ -112,50 +118,81 @@ function simulate(arrivals, attentionMinutes) {
         }
     }
 
-    return { report, editor, reception };
+    return { report, editor, reception, trace };
+}
 
-    // Shows the report and prints the average wait times by attention type.
-    function printReport(report) {
-        const totals = { urgency: 0, general: 0 };
-        const counts = { urgency: 0, general: 0 };
+// Corrects the attention registered under the wrong pet (Lola) and registers it under the correct pet (Nala).
+function correctNalaAttention(editor, attention) {
+    const trace = [];
 
-        console.log("=== Morning attention report ===");
-        for (const item of report) {
-            console.log(
-                `${item.pet} (${item.type}) | arrival: ${item.arrivalTime} | attention: ${item.attentionTime} | wait: ${item.waitMinutes} min`
-            );
-            totals[item.type] += item.waitMinutes;
-            counts[item.type]++;
-        }
+    editor.add("Lola", attention);
+    trace.push(`Wrong registration added to Lola: ${formatAttention(attention)}`);
 
-        const urgencyAverage = counts.urgency === 0 ? 0 : totals.urgency / counts.urgency;
-        const generalAverage = counts.general === 0 ? 0 : totals.general / counts.general;
+    editor.undo();
+    trace.push("Undo removed the wrong registration from Lola.");
 
-        console.log(`\nUrgency average wait: ${urgencyAverage.toFixed(2)} min`);
-        console.log(`General average wait: ${generalAverage.toFixed(2)} min`);
+    editor.redo();
+    trace.push(`Redo restored it under Lola: ${formatAttention(attention)}`);
+
+    editor.undo();
+    trace.push("Second undo removed it again.");
+
+    const nalaHistory = editor.record.records.get("Nala");
+    const alreadyRegistered = nalaHistory !== undefined
+        && nalaHistory.search((item) => formatAttention(item) === formatAttention(attention)) !== null;
+
+    if (alreadyRegistered) {
+        trace.push(`Correct registration already exists under Nala: ${formatAttention(attention)}`);
+    } else {
+        editor.add("Nala", attention);
+        trace.push(`Correct registration added to Nala: ${formatAttention(attention)}`);
     }
 
-    function printHistories(editor) {
-        console.log("\n=== Updated clinical histories ===");
+    trace.push(`Lola history size: ${editor.record.records.get("Lola").getSize()}`);
+    trace.push(`Nala history size: ${editor.record.records.get("Nala").getSize()}`);
 
-        for (const [pet, history] of editor.record.records) {
-            console.log(`\n${pet}:`);
-            history.iterate((attention, index) => {
-                console.log(`  [${index}] ${formatAttention(attention)}`);
-            });
-        }
+    return trace;
+}
+
+// Shows the report and prints the average wait times by attention type.
+function printReport(report) {
+    const totals = { urgency: 0, general: 0 };
+    const counts = { urgency: 0, general: 0 };
+
+    console.log("=== Morning attention report ===");
+    for (const item of report) {
+        console.log(
+            `${item.pet} (${item.type}) | arrival: ${item.arrivalTime} | attention: ${item.attentionTime} | wait: ${item.waitMinutes} min`
+        );
+        totals[item.type] += item.waitMinutes;
+        counts[item.type]++;
+    }
+
+    const urgencyAverage = counts.urgency === 0 ? 0 : totals.urgency / counts.urgency;
+    const generalAverage = counts.general === 0 ? 0 : totals.general / counts.general;
+
+    console.log(`\nUrgency average wait: ${urgencyAverage.toFixed(2)} min`);
+    console.log(`General average wait: ${generalAverage.toFixed(2)} min`);
+}
+
+function printHistories(editor) {
+    console.log("=== Updated clinical histories ===");
+
+    for (const [pet, history] of editor.record.records) {
+        console.log(`\n${pet}:`);
+        history.iterate((attention, index) => {
+            console.log(`  [${index}] ${formatAttention(attention)}`);
+        });
     }
 }
 
-const { report, editor, reception } = simulate(arrivals, 20);
-printReport(report);
-printHistories(editor);
-
-console.log("\n=== Safety validation ===");
-const nextTurn = reception.callNext();
-if (nextTurn === null) {
-    console.log("No pets waiting: the office is empty. No action taken.");
-}
-
-
-module.exports = { toMinutes, toTime, simulate };
+module.exports = {
+    arrivals,
+    toMinutes,
+    toTime,
+    formatAttention,
+    simulate,
+    correctNalaAttention,
+    printReport,
+    printHistories,
+};

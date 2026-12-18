@@ -1,4 +1,4 @@
-const Node = require("../src/Node.js");
+const Node = require("./Node");
 
 class linkedList {
     constructor() {
@@ -140,6 +140,61 @@ class linkedList {
         this.size++;
     }
 
+    countNodesRecursive(node) {
+        if (node === null) {
+            return 0;
+        }
+
+        return 1 + this.countNodesRecursive(node.next);
+    }
+
+    recursiveSize() {
+        return this.countNodesRecursive(this.head);
+    }
+
+    sumCostsRecursive(node) {
+        if (node === null) {
+            return 0;
+        }
+
+        const data = node.data instanceof Node ? node.data.data : node.data;
+        return data.cost + this.sumCostsRecursive(node.next);
+    }
+
+    recursiveTotalCost() {
+        return this.sumCostsRecursive(this.head);
+    }
+
+    findNodeRecursive(node, condition) {
+        if (node === null) {
+            return null;
+        }
+
+        if (this.matches(node.data, condition)) {
+            return node;
+        }
+
+        return this.findNodeRecursive(node.next, condition);
+    }
+
+    recursiveSearch(condition) {
+        const found = this.findNodeRecursive(this.head, condition);
+        return found === null ? null : found.data;
+    }
+
+    printNodeReverse(node, callback) {
+        if (node === null) {
+            return;
+        }
+
+        this.printNodeReverse(node.next, callback);
+        callback(node.data);
+    }
+
+    printReverse(callback = (data) => console.log(data)) {
+        this.printNodeReverse(this.head, callback);
+    }
+
     matches(data, condition) {
         return typeof condition === "function" ? condition(data) : data === condition
     }
@@ -169,5 +224,6 @@ class linkedList {
         return this.size;
     }
 }
+
 
 module.exports = linkedList
