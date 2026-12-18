@@ -97,6 +97,83 @@ function depth(category) {
     return maxDepth;
 }
 
+function findService(category, name) {
+    for (const service of category.services) {
+        if (service.name === name) {
+            return service;
+        }
+    }
+
+    for (const subcategory of category.subcategories) {
+        const found = findService(subcategory, name);
+
+        if (found !== null) {
+            return found;
+        }
+    }
+
+    return null;
+}
+
+function buildServicePath(category, name, path) {
+    const currentPath = [...path, category.name];
+
+    for (const service of category.services) {
+        if (service.name === name) {
+            return [...currentPath, service.name];
+        }
+    }
+
+    for (const subcategory of category.subcategories) {
+        const result = buildServicePath(subcategory, name, currentPath);
+
+        if (result !== null) {
+            return result;
+        }
+    }
+
+    return null;
+}
+
+function servicePath(category, name) {
+    return buildServicePath(category, name, []);
+}
+
+function sumServices(category) {
+    let total = 0;
+
+    for (const service of category.services) {
+        total += service.price;
+    }
+
+    for (const subcategory of category.subcategories) {
+        total += sumServices(subcategory);
+    }
+
+    return total;
+}
+
+function packagePrice(category) {
+    const subtotal = sumServices(category);
+    return Math.round(subtotal * 0.9);
+}
+
+function servicesInRange(category, min, max) {
+    const result = [];
+
+    for (const service of category.services) {
+        if (service.price >= min && service.price <= max) {
+            result.push(service);
+        }
+    }
+
+    for (const subcategory of category.subcategories) {
+        result.push(...servicesInRange(subcategory, min, max));
+    }
+
+    return result;
+}
+
 if (require.main === module) {
     console.log(`Original services: ${countServices(catalog)}`);
     console.log(`Original depth: ${depth(catalog)}`);
@@ -115,4 +192,9 @@ module.exports = {
     countServices,
     listCatalog,
     depth,
+    findService,
+    servicePath,
+    packagePrice,
+    servicesInRange,
+
 };
