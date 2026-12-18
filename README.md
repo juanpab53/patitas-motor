@@ -10,9 +10,12 @@ Attention records (`date`, `reason`, `veterinarian`, `cost`) are registered per 
 ## How to run
 
 ```bash
-node src/repot.js       # per-pet clinical report
-node test/list.js       # linked list operation cases (add, insertAfter, delete)
-node test/nodes.js      # demo node chain and total cost
+node src/report.js       # per-pet clinical report
+node src/simulation.js   # full morning simulation (priority, histories, undo correction)
+node test/list.js        # linked list operation cases
+node test/nodes.js       # manual node chain and total cost
+node test/queue.js       # FIFO queue cases and 100000-turn benchmark
+node test/editor.js      # undo/redo sequence trace
 ```
 
 `node test/list.js` also prints the `tets/nodes.js` output because it imports that module.
@@ -25,21 +28,31 @@ node test/nodes.js      # demo node chain and total cost
 - **clinicalRecord** (`src/clinicalRecord.js`) — a `Map` keyed by pet name whose values are `linkedList` instances; `registerAttention(pet, attention)` creates the history if it does not exist and appends the attention with `addEnd`.
 - **Attention** — plain object `{ date, reason, veterinarian, cost }`.
 - **Array** — `petsData` in `src/report.js` holds the seed records grouped by pet name.
-
-The last vaccination in the report is obtained with search, not by index.
+- **Reception** (`src/Reception.js`) — manages two `Queue` instances (`emergencyQueue`, `generalQueue`); `registerArrival(turn)` enqueues by type and `callNext()` prioritizes urgencies while preserving FIFO inside each type.
+- **Queue** (`src/Queue.js`) — FIFO queue (`front`, `rear`, `length`) reusing `Node`; `enqueue`/`dequeue`/`peek`/`isEmpty`/`getSize`.
+- **Stack** (`src/Stack.js`) — LIFO stack (`top`, `length`) reusing `Node`; `push`/`pop`/`peek`/`isEmpty`/`getSize`.
+- **Editor** (`src/Editor.js`) — wraps `clinicalRecord` with `add`, `remove`, `undo`, `redo` using two stacks.
+- **Simulation** (`src/simulation.js`) — runs the Saturday morning scenario, registers completed attentions through Editor, simulates/corrects a receptionist error with undo, prints report and updated histories, and validates empty-room calls.
 
 ## Project structure
 
 ```text
 patitas-motor/
-├── bitacora.md          # Technical log 
+├── bitacora.md
 ├── README.md
 ├── src/
 │   ├── Node.js
 │   ├── linkedList.js
 │   ├── clinicalRecord.js
+│   ├── Queue.js
+│   ├── Reception.js
+│   ├── Stack.js
+│   ├── Editor.js
+│   ├── simulation.js
 │   └── report.js
 └── test/
     ├── nodes.js
-    └── list.js
+    ├── list.js
+    ├── queue.js
+    └── editor.js
 ```

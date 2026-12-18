@@ -162,3 +162,113 @@ Deleting the tail in a singly linked list requires traversing it because `queue`
 | Access attention number k | O(n) — it must traverse from `head` node by node until k. | O(1) — direct index access `array[k]`. |
 | Search | O(n) — `search` walks the list until the first match or `null`. | O(n) — linear scan (`find`/`indexOf`) checks elements until a match. |
 | Delete the first element | O(1) — move `head` to `head.next` and update `queue/size`. | O(n) — `shift` removes index 0 and shifts every remaining element left. |
+
+---
+
+### Minireto 5
+
+#### Queue state (FIFO)
+
+After enqueue Lola, Toby, Mía:
+
+    front                rear
+      ↓                    ↓
+    [Lola] -> [Toby] -> [Mía] -> null
+
+After one dequeue() (Lola leaves, returns Lola):
+
+    front      rear
+      ↓          ↓
+    [Toby] -> [Mía] -> null
+
+After dequeuing until empty:
+
+    front = null
+    rear = null
+    size = 0
+
+#### Complexity for Queue in Minireto 5
+
+| Operation | Queue (linked nodes) | Array (`push` / `shift`) |
+| --- | --- | --- |
+| `enqueue` / `push` | O(1) — links after `rear` and updates `rear`; no loop. | O(1) amortized — appends at the end. |
+| `dequeue` / `shift` | O(1) — moves `front` to `front.next`; no loop. | O(n) — `shift()` removes index 0 and reindexes every remaining element. |
+| `peek` / `[0]` | O(1) — reads `front.data`. | O(1) — direct index access. |
+| `isEmpty` | O(1) — checks `front === null`. | O(1) — checks `length === 0`. |
+| `getSize` / `length` | O(1) — reads stored counter. | O(1) — reads `length`. |
+
+#### Benchmark (100,000 turns)
+
+| Implementation | Enqueue | Dequeue |
+| --- | --- | --- |
+| Queue (linked nodes) | 34.652ms | 2.003ms |
+| Array (`push`/`shift`) | 18.188ms | 1.639ms |
+
+---
+
+### Minireto 6
+
+#### Manual trace (one office, 20 min per attention)
+
+| Arrival | Pet | Type | Attention starts | Wait (min) |
+| ---: | --- | --- | ---: | ---: |
+| 08:00 | Toby | General | 08:00 | 0 |
+| 08:05 | Max | General | 09:20 | 75 |
+| 08:10 | Luna | Urgency | 08:20 | 10 |
+| 08:20 | Simón | General | 09:40 | 80 |
+| 08:25 | Kira | Urgency | 08:40 | 15 |
+| 08:40 | Nala | General | 10:00 | 80 |
+| 09:00 | Rocky | Urgency | 09:00 | 0 |
+
+Expected order: Toby, Luna, Kira, Rocky, Max, Simón, Nala.  
+Expected averages: urgency = (10 + 15 + 0) / 3 = 8.33 min; general = (0 + 75 + 80 + 80) / 4 = 58.75 min.
+
+#### Program result comparison
+
+Program order and waits must match the manual table above.
+
+- Urgency average: 8.33 min
+- General average: 58.75 min
+
+### Minireto 7
+
+#### Stack decision
+
+`Stack` is implemented with linked nodes (`Node`) and a `top` reference. It reuses the project structure and keeps `push`, `pop`, `peek`, `isEmpty`, and `getSize` as O(1) operations by touching only the top node.
+
+#### Undo/redo trace (8 steps)
+
+| Step | History | Undo stack (top -> bottom) | Redo stack (top -> bottom) |
+| --- | --- | --- | --- |
+| 1. add A | [Vacunación] | [add Vacunación] | [] |
+| 2. add B | [Vacunación, Control] | [add Control \| add Vacunación] | [] |
+| 3. remove A | [Control] | [remove Vacunación \| add Control \| add Vacunación] | [] |
+| 4. undo | [Vacunación, Control] | [add Control \| add Vacunación] | [remove Vacunación] |
+| 5. undo | [Vacunación] | [add Vacunación] | [add Control \| remove Vacunación] |
+| 6. redo | [Vacunación, Control] | [add Control \| add Vacunación] | [remove Vacunación] |
+| 7. add C | [Vacunación, Control, Desparasitación] | [add Desparasitación \| add Control \| add Vacunación] | [] |
+| 8. redo | [Vacunación, Control, Desparasitación] | [add Desparasitación \| add Control \| add Vacunación] | [] |
+
+Step 8 returns `null` and does not change the history because `add C` cleared the redo stack. `undo()` and `redo()` on empty stacks return `null` without errors.
+
+---
+
+### Minireto 8
+
+#### Full simulation integration
+
+- Each completed attention is registered in the pet history through `Editor`.
+- Receptionist error: Nala's attention was registered under Lola by mistake, detected, corrected with `undo()`, then registered under Nala.
+- Safety validation: calling `callNext()` when the office/reception is empty returns `null` and prints a safe message (no failure).
+
+#### Engine structures
+
+| Structure | Principle | Use in Patitas | Main operations / complexity |
+| --- | --- | --- | --- |
+| `Node` | Sequential building block | Stores `data` and `next` reference for linked structures. | Create/access fields: O(1). |
+| `linkedList` | Sequential (singly linked) | Stores each pet's clinical history in order. | `addEnd`/`addBegining`: O(1); `search`/`insertAfter`/`delete`/`indexOf`/`insertAt`/`iterate`/`toArray`: O(n); `isEmpty`/`getSize`: O(1). |
+| `Queue` | FIFO | Reception turns; first arrival is attended first within a queue. | `enqueue`/`dequeue`/`peek`/`isEmpty`/`getSize`: O(1). |
+| `Stack` | LIFO | Undo/redo action history; last action is reverted first. | `push`/`pop`/`peek`/`isEmpty`/`getSize`: O(1). |
+| `clinicalRecord` (`Map` + lists) | Indexed access + sequential history | Indexes one linked history per pet name. | Map lookup/create + `addEnd`: O(1) average. |
+| `Reception` | Priority over two FIFOs | Urgency queue before general queue, FIFO inside each. | `registerArrival`/`callNext`/`hasWaitingTurns`: O(1). |
+| `Editor` | Reversible actions (two stacks) | Registers/removes attentions and supports undo/redo. | `add`/`undo`/`redo`: O(1) stack ops + list operation used; `remove`: O(n) to locate by condition. |
