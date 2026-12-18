@@ -313,7 +313,7 @@ Depth convention: the root catalog is level 1. Original expected values: `countS
 Result: `countServices(Cirugías) = 3`.
 Maximum stack depth for this call: 2.
 
-#### Verification results
+#### Verification results in minireto 9
 
 | Scenario | `countServices` | `depth` | New subcategory |
 | --- | ---: | ---: | --- |
@@ -352,3 +352,19 @@ Correct calculation:
     Final price = 780000 - 78000 = 702000
 
 The wrong result `631800` equals `780000 * 0.9 * 0.9`: the discount was applied twice. Nested services would receive even more stacked discounts. The fix is to separate `sumServices` (recursive, no discount) from `packagePrice` (single final discount).
+
+#### Verification results in minireto 10
+
+| Function / case | Expected | Result |
+| --- | --- | --- |
+| `findService(catalog, "Rabia")` | `{ name: "Rabia", price: 45000 }` | Found in `Vacunas` |
+| `findService(catalog, "Gata")` | `{ name: "Gata", price: 280000 }` | Found in `Cirugías > Esterilización` |
+| `findService(catalog, "Peluquería")` | `null` | Not found |
+| `servicePath(catalog, "Gata")` | `["Patitas", "Cirugías", "Esterilización", "Gata"]` | Matches |
+| `servicePath(catalog, "Peluquería")` | `null` | Not found |
+| `packagePrice(Cirugías)` | `702000` | Subtotal `780000`, one 10% discount |
+| `packagePrice(empty category)` | `0` | No services |
+| `servicesInRange(catalog, 80000, 150000)` | 5 services | `Consulta a domicilio`, `Dermatología`, `Cardiología`, `Con anestesia`, `Triple felina` |
+| `servicesInRange(catalog, 500000, 600000)` | `[]` | No matches |
+
+`findService` stops immediately after the first match because it returns from the service loop and from the recursive subcategory branch without continuing the remaining traversal.
