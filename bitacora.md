@@ -385,3 +385,41 @@ A linked list is already recursive: a node followed by a smaller linked list. Ev
 | `printNodeReverse(node, callback)` | `null` returns without printing. | Calls itself with `node.next` before the callback. | Callback runs while the call stack unwinds, so tail prints first. |
 
 `printReverse` does not allocate an array or an explicit `Stack`. The JavaScript runtime pushes one frame per node; those frames wait in LIFO order and perform the reverse traversal for us.
+
+#### Verification results
+
+| Pet | Size iterative / recursive | Cost iterative / recursive | Vaccination match | Reverse order |
+| --- | --- | --- | --- | --- |
+| Lola | `3 / 3` | `275000 / 275000` | Same object | `20/05`, `15/03`, `02/02` |
+| Toby | `3 / 3` | `265000 / 265000` | Same object | `05/04`, `12/01`, `10/01` |
+| Mía | `2 / 2` | `280000 / 280000` | `null / null` | `25/02`, `18/02` |
+
+#### 100,000-node call stack overflow
+
+With 100,000 generated attentions:
+
+    Cached size: 100000
+    Iterative traversal size: 100000
+    Recursive size error: RangeError: Maximum call stack size exceeded
+
+The iterative traversal keeps one `current` variable and one `total`, so its extra memory is O(1). The recursive version needs one frame per node before it can reach the `null` base case and start returning. That is O(n) call-stack memory. Node.js has a finite stack, so it throws `RangeError` long before 100,000 frames are reached. The exact depth where it fails depends on the Node.js version; the cause is linear stack growth, not the data itself.
+
+#### Complexity comparison
+
+| Operation | Iterative time | Iterative memory | Recursive time | Recursive memory |
+| --- | --- | --- | --- | --- |
+| `size` | O(1) with cached `getSize()`; O(n) if counted by traversal | O(1) | O(n) | O(n) call stack |
+| `total cost` | O(n) with `iterate()` | O(1) | O(n) | O(n) call stack |
+| `search` | O(n), with early exit | O(1) | O(n), with early exit | O(n) worst-case call stack |
+| `reverse print` | O(n) with `toArray().reverse()` helper | O(n) heap | O(n) | O(n) call stack |
+
+#### Final decision for the engine
+
+| Operation | Official version | Reason |
+| --- | --- | --- |
+| `size` | Iterative `getSize()` | It is already O(1) because the list maintains `size`; recursion adds O(n) stack and can overflow. |
+| `total cost` | Existing iterative `iterate()` accumulator | Same time, O(1) memory, and safe for long histories. |
+| `search` | Existing iterative `search()` / `findNode()` | Keeps early exit without growing the stack. |
+| `reverse print` | Iterative helper with explicit array/stack when reversal is needed | Heap growth is visible and controllable; the call stack is not. `printReverse()` stays as the exercise implementation for short, controlled histories. |
+
+All recursive methods remain available for design demonstration and verification, but `report.js`, `simulation.js` and `clinicalRecord.js` keep using the iterative engine methods.
