@@ -1,4 +1,4 @@
-const Queue = require('../src/Queue');
+const Queue = require("../src/structure/Queue");
 
 const turns = [
     { pet: "Lola", owner: "Carlos", arrivalTime: "08:30", reason: "Vacunación" },

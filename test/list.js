@@ -1,5 +1,5 @@
-const linkedList = require("../src/linkedList");
-const Node = require("../src/Node");
+const linkedList = require("../src/structure/linkedList");
+const Node = require("../src/structure/Node");
 const { attention1, attention2, attention3, attention4, missingAttention } = require("./nodes");
 
 function buildList(values) {

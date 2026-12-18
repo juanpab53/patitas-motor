@@ -1,5 +1,5 @@
 const clinicalRecord = require("./clinicalRecord");
-const Stack = require("./Stack");
+const Stack = require("../structure/Stack");
 
 class Editor {
     constructor(record = new clinicalRecord()) {

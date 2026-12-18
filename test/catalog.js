@@ -4,7 +4,7 @@ const {
     servicePath,
     packagePrice,
     servicesInRange,
-} = require("../src/catalog");
+} = require("../src/domain/catalog");
 
 console.log("=== findService ===");
 console.log(`First-level service: ${JSON.stringify(findService(catalog, "Rabia"))}`);

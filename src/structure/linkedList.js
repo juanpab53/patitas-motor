@@ -1,4 +1,4 @@
-const Node = require("../src/Node.js");
+const Node = require("./Node");
 
 class linkedList {
     constructor() {

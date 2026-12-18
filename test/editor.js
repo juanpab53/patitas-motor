@@ -1,4 +1,4 @@
-const Editor = require("../src/Editor");
+const Editor = require("../src/domain/Editor");
 
 const editor = new Editor();
 const pet = "Luna";
