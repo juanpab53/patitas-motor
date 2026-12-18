@@ -321,3 +321,34 @@ Maximum stack depth for this call: 2.
 | `extendedCatalog` | 10 | 4 | `Oftalmología` under `Consultas > Especializada` |
 
 `listCatalog` prints the original hierarchy with 2 spaces per level and, in the extended catalog, shows `Oftalmología` with its service and price. The recursive functions were not changed when the new subcategory was added.
+
+---
+
+### Minireto 10
+
+#### Recursive search and package design
+
+| Function | Base case / stop | Reduction | Combination |
+| --- | --- | --- | --- |
+| `findService(category, name)` | Returns immediately when a service matches; returns `null` after all services/subcategories are checked. | `for...of` over `services`, then `for...of` over `subcategories` with recursive calls. | Early `return` of the first match; no later branch is visited. |
+| `servicePath(category, name)` | Returns `null` when no branch contains the service. | Helper `buildServicePath(category, name, path)` copies the current path and calls itself on each subcategory. | The found branch returns `[...currentPath, service.name]` immediately. |
+| `packagePrice(category)` | Empty category: recursive sum returns `0`. | Helper `sumServices(category)` recursively adds services from all levels. | The discount is applied once in the public function, after the full subtotal is computed. |
+| `servicesInRange(category, min, max)` | Empty result when no service is in the inclusive range. | `for...of` over services and recursive calls over subcategories. | Results from each branch are concatenated into one array. |
+
+#### Common error: applying the discount inside every recursive call
+
+Wrong idea: return `sum * 0.9` from every recursive call.
+
+For `Cirugías`:
+
+    Esterilización: (280000 + 350000) * 0.9 = 567000
+    Limpieza dental: 150000 * 0.9 = 135000
+    Cirugías: (567000 + 135000) * 0.9 = 631800
+
+Correct calculation:
+
+    Subtotal = 280000 + 350000 + 150000 = 780000
+    Discount = 780000 * 0.10 = 78000
+    Final price = 780000 - 78000 = 702000
+
+The wrong result `631800` equals `780000 * 0.9 * 0.9`: the discount was applied twice. Nested services would receive even more stacked discounts. The fix is to separate `sumServices` (recursive, no discount) from `packagePrice` (single final discount).
