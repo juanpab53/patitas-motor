@@ -83,10 +83,6 @@ Add at the end
 
 ### Minireto 3
 
-#### Why removing the tail in a singly linked list requires transversing it?
-
-Because in a singly linked list `queue` is in the last node and for delete `queue` is necesary the previous node.
-
 #### Delete the head
 
     Head        Queue
@@ -152,3 +148,17 @@ Because in a singly linked list `queue` is in the last node and for delete `queu
 | `getSize()` | O(1) | Reads `size`. |
 
 Deleting the tail in a singly linked list requires traversing it because `queue` has no reference to the node before it. The only way to set `queue = previous` is to walk from `head` until `current.next === queue`.
+
+---
+
+### Minireto 4
+
+#### Linked list vs array
+
+| Operation | Singly linked list (with tail pointer) | Array |
+| --- | --- | --- |
+| Add at the end | O(1) — `addEnd` links the new node after `queue` and updates `queue`. | Amortized O(1) — `push` appends at the end; it can be O(n) when the array resizes. |
+| Add at the beginning | O(1) — `addBegining` relinks `head` without moving other nodes. | O(n) — `unshift` shifts every existing element one position to the right. |
+| Access attention number k | O(n) — it must traverse from `head` node by node until k. | O(1) — direct index access `array[k]`. |
+| Search | O(n) — `search` walks the list until the first match or `null`. | O(n) — linear scan (`find`/`indexOf`) checks elements until a match. |
+| Delete the first element | O(1) — move `head` to `head.next` and update `queue/size`. | O(n) — `shift` removes index 0 and shifts every remaining element left. |

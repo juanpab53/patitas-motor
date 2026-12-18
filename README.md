@@ -26,7 +26,7 @@ node test/nodes.js      # demo node chain and total cost
 - **Attention** — plain object `{ date, reason, veterinarian, cost }`.
 - **Array** — `petsData` in `src/report.js` holds the seed records grouped by pet name.
 
-Since the pet name is the `Map` key, there is only one history per name.
+The last vaccination in the report is obtained with search, not by index.
 
 ## Project structure
 
