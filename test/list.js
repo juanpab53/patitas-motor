@@ -97,12 +97,13 @@ runCase("5. List with multiple nodes - addBegining", [attention1, attention2, at
 runCase("6. List with multiple nodes - addEnd", [attention1, attention2, attention3], "addEnd", [attention4]);
 //Insert after
 runCase("7. Insert after a specific node", [attention1, attention2, attention3], "insertAfter", [attention2, attention4]);
+runCase("8. Insert after the tail", [attention1, attention2, attention3], "insertAfter", [attention3, attention4]);
 
 /*
     Delete cases
 */
-runCase("8. Delete from an empty list", [], "delete", [attention1]);
-runCase("9. Delete the only node", [attention1], "delete", [attention1]);
-runCase("10. Delete the head", [attention1, attention2, attention3], "delete", [attention1]);
-runCase("11. Delete the tail", [attention1, attention2, attention3], "delete", [attention3]);
-runCase("12. Delete a node that doesn't exist", [attention1, attention2, attention3], "delete", [missingAttention]);
+runCase("9. Delete from an empty list", [], "delete", [attention1]);
+runCase("10. Delete the only node", [attention1], "delete", [attention1]);
+runCase("11. Delete the head", [attention1, attention2, attention3], "delete", [attention1]);
+runCase("12. Delete the tail", [attention1, attention2, attention3], "delete", [attention3]);
+runCase("13. Delete a node that doesn't exist", [attention1, attention2, attention3], "delete", [missingAttention]);
