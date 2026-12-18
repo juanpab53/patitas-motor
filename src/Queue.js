@@ -3,7 +3,7 @@ const Node = require('./Node');
 class Queue {
     constructor() {
         this.front = null;
-        this.fear = null;
+        this.rear = null;
         this.length = 0;
     }
 
