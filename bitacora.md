@@ -290,3 +290,34 @@ Step 8 returns `null` and does not change the history because `add C` cleared th
 | `depth(category)` | A category without `subcategories` has depth `1` (its own level). | `for...of` over `subcategories`, calling `depth(subcategory)`. | `maxDepth = Math.max(maxDepth, subcategoryDepth + 1)`. |
 
 Depth convention: the root catalog is level 1. Original expected values: `countServices(catalog) = 9`, `depth(catalog) = 3`. After adding `Oftalmología` inside `Consultas > Especializada`: `countServices(extendedCatalog) = 10`, `depth(extendedCatalog) = 4`.
+
+#### `countServices` call stack for `Cirugías`
+
+    push countServices(Cirugías)
+      current services = 0
+
+      push countServices(Esterilización)
+        current services = 2
+        no subcategories -> return 2
+      pop countServices(Esterilización)
+
+      push countServices(Limpieza dental)
+        current services = 1
+        no subcategories -> return 1
+      pop countServices(Limpieza dental)
+
+      combine 0 + 2 + 1 = 3
+      return 3
+    pop countServices(Cirugías)
+
+Result: `countServices(Cirugías) = 3`.
+Maximum stack depth for this call: 2.
+
+#### Verification results
+
+| Scenario | `countServices` | `depth` | New subcategory |
+| --- | ---: | ---: | --- |
+| Original `catalog` | 9 | 3 | No |
+| `extendedCatalog` | 10 | 4 | `Oftalmología` under `Consultas > Especializada` |
+
+`listCatalog` prints the original hierarchy with 2 spaces per level and, in the extended catalog, shows `Oftalmología` with its service and price. The recursive functions were not changed when the new subcategory was added.
