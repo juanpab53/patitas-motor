@@ -13,6 +13,7 @@ Attention records (`date`, `reason`, `veterinarian`, `cost`) are registered per 
 node src/repot.js       # per-pet clinical report
 node test/list.js       # linked list operation cases (add, insertAfter, delete)
 node test/nodes.js      # demo node chain and total cost
+node test/queue.js       # FIFO queue cases and 100000-turn benchmark
 ```
 
 `node test/list.js` also prints the `tets/nodes.js` output because it imports that module.
@@ -38,8 +39,10 @@ patitas-motor/
 │   ├── Node.js
 │   ├── linkedList.js
 │   ├── clinicalRecord.js
+│   ├── Queue.js
 │   └── report.js
 └── test/
     ├── nodes.js
+    ├── queue.js
     └── list.js
 ```
