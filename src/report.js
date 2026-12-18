@@ -26,6 +26,10 @@ for (const [pet, attentions] of Object.entries(petsData)) {
     }
 }
 
+function formatCost(cost) {
+    return "$" + String(cost).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
 
 function formatAttention(attention) {
     return `${attention.date} · ${attention.reason} · ${attention.veterinarian} · ${attention.cost}`;
@@ -33,19 +37,15 @@ function formatAttention(attention) {
 
 for (const [pet, record] of clinicalRecord.records) {
     let total = 0;
-    let vacunacion = null;
 
-    record.iterate((attention) => {
-        total += attention.cost;
-        if (attention.reason === "Vacunación") {
-            vacunacion = attention;
-        }
-    });
+    record.iterate((attention) => total += attention.cost);
+
+    const vacunacion = record.search((attention) => attention.reason.includes("Vacunación"));
 
     console.log(`\n=== ${pet} ===`);
     console.log(`Attention: ${record.getSize()}`);
-    console.log(`Total cost: ${total}`);
-    console.log(`Last vaccination: ${vacunacion === null ? "no record" : formatAttention(vacunacion.data)}`);
+    console.log(`Total cost: ${formatCost(total)}`);
+    console.log(`Last vaccination: ${vacunacion === null ? "no record" : formatAttention(vacunacion)}`);
     console.log("History:");
     record.iterate((attention, index) => {
         console.log(`  [${index}] ${formatAttention(attention)}`);
