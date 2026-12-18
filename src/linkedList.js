@@ -8,12 +8,11 @@ class linkedList {
     }
 
     addEnd(data) {
+        const newnode = new Node(data)
         if (this.isEmpty()) {
-            const newnode = new Node(data)
             this.head = newnode
             this.queue = newnode
         } else {
-            const newnode = new Node(data);
             this.queue.next = newnode;
             this.queue = newnode;
             newnode.next = null;
@@ -22,12 +21,11 @@ class linkedList {
     }
 
     addBegining(data) {
+        const newnode = new Node(data)
         if (this.isEmpty()) {
-            const newnode = new Node(data)
             this.head = newnode
             this.queue = newnode
         } else {
-            const newnode = new Node(data);
             newnode.next = this.head;
             this.head = newnode;
         }
@@ -35,26 +33,13 @@ class linkedList {
     }
 
     search(condition) {
-        const byPredicate = typeof condition === "function";
-        let found = null;
-        let current = this.head;
-        
-        while (current !== null) {
-            const matches = byPredicate ? condition(current.data) : current.data === condition;
-            if (matches) {
-                found = current;
-                if(!byPredicate) {
-                    return found;
-                }
-            }
-            current = current.next;
-        }
-        return found;
+        const found = this.findNode(condition)
+        return found === null ? null : found.data
     }
 
     insertAfter(condition, data) {
-        const existingNode = this.search(condition);
-        if(existingNode === null) {
+        const existingNode = this.findNode(condition);
+        if (existingNode === null) {
             throw new Error("Node not found");
         }
 
@@ -73,27 +58,31 @@ class linkedList {
         let current = this.head;
         let previous = null;
 
-        while(current !== null && current.data !== condition) {
+        while (current !== null && !this.matches(current.data, condition)) {
             previous = current;
             current = current.next;
         }
 
         if (current === null) {
-            throw new Error("Node not found");
+            return null
         }
+
+        const removed = current.data
 
         if (previous === null) {
             this.head = current.next;
-        } else{
+        } else {
             previous.next = current.next;
         }
 
-        if(current === this.queue) {
+        if (current === this.queue) {
             this.queue = previous;
         }
 
         current.next = null;
         this.size--;
+
+        return removed
     }
 
     iterate(callback) {
@@ -104,6 +93,22 @@ class linkedList {
             actual = actual.next;
             index++;
         }
+    }
+
+
+    matches(data, condition) {
+        return typeof condition === "function" ? condition(data) : data === condition
+    }
+
+    findNode(condition){
+        let current = this.head
+        while(current!== null ){
+            if(this.matches(current.data, condition)){
+                return current
+            }
+            current = current.next
+        }
+        return null
     }
 
     toArray() {

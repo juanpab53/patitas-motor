@@ -20,13 +20,13 @@ node test/nodes.js      # demo node chain and total cost
 ## Data structures
 
 - **Node** (`src/Node.js`) — `{ data, next }`, the building block of the list.
-- **linkedList** (`src/linkedList.js`) — singly linked list with `head`, `queue` (tail) and `size` supports `addEnd`, `addBegining`, `search`, `insertAfter`, `delete`, `iterate`, `toArray`, `isEmpty` and `getSize`.  
-`search` returns the first node matched by reference when given a value, or the last match when given a predicate function.
+- **linkedList** (`src/linkedList.js`) — singly linked list with `head`, `queue` (tail) and `size`. It supports `addEnd`, `addBegining`, `search`, `insertAfter`, `delete`, `iterate`, `toArray`, `isEmpty` and `getSize`.  
+`search(condition)` returns the first matching data or `null`; `insertAfter(condition, data)` links after the first match; `delete(condition)` returns the removed data or `null` without breaking the list.
 - **clinicalRecord** (`src/clinicalRecord.js`) — a `Map` keyed by pet name whose values are `linkedList` instances; `registerAttention(pet, attention)` creates the history if it does not exist and appends the attention with `addEnd`.
 - **Attention** — plain object `{ date, reason, veterinarian, cost }`.
 - **Array** — `petsData` in `src/report.js` holds the seed records grouped by pet name.
 
-Since the pet name is the `Map` key, there is only one history per name.
+The last vaccination in the report is obtained with search, not by index.
 
 ## Project structure
 

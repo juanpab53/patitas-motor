@@ -6,6 +6,8 @@ Space where technical decisions and deliverables are explained regarding.
 
     Here are the works for the first day.
 
+---
+
 ### Minireto 1
 
 Node map:
@@ -25,6 +27,8 @@ Initial states of the nodes:
 | 1 | date: 02/02, reason: Vacunación, veterinarian: Dra.Ríos, cost: 85000 | Node 2 |
 | 2 | date: 15/03, reason: Control de peso, veterinarian: Dr. Gómez, cost: 40000 | Node 3 |
 | 3 | date: 20/05, reason: Limpieza dental, veterinarian: Dra.Ríos, cost: 150000 | null |
+
+---
 
 ### Minireto 2
 
@@ -75,42 +79,86 @@ Add at the end
         ↓                                          ↓
         [Node 1] → [Node 2] → [Node 3] → [New Node] → NULL
 
+---
+
 ### Minireto 3
 
-linkedList.js methods:
+#### Delete the head
 
-`Constructor`: O(1)  
-`addEnd`: O(1)  
-`addBegining`: O(1)  
-`search`: O(n)  
-`insertAfter`: O(n)  
-`delete`: O(n)  
-`iterate`: O(n)  
-`toArray`: O(n)  
-`isEmpty`: O(1)  
-`getSize`: O(1)  
+    Head        Queue
+     ↓            ↓
+    [A] → [B] → [C] → null
+
+    previous = null, current = [A]
+
+    Head  Queue
+     ↓     ↓
+    [B] → [C] → null
+
+`head = [B]`, `[A].next = null`, `size--` and `queue` remains `[C]`.
+
+#### Delete a middle node
+
+    Head       Queue
+     ↓           ↓
+    [A] → [B] → [C] → null
+
+    previous = [A], current = [B]
+
+    Head  Queue
+     ↓      ↓
+    [A] → [C] → null
+
+`[A].next = [C]`, `[B].next = null` and `size--`.
+
+#### Delete the tail
+
+    Head        Queue
+     ↓           ↓
+    [A] → [B] → [C] → null
+
+    previous = [B], current = [C]
+
+    Head   Queue
+     ↓      ↓
+    [A] → [B] → null
+
+`[B].next = null`, `queue = [B]`, `[C].next = null` and `size--`.
+
+#### Empty, single node and missing data
+
+- Empty list: `head` and `queue` are `null`; `delete` returns `null` and `size` stays `0`.
+- Single node: `head = null`, `queue = null`, `size = 0` and the removed data is returned.
+- Missing data: traversal ends with `current === null`; no reference or `size` changes and `delete` returns `null`.
+
+#### Complexity
+
+| Method | Complexity | Why |
+| --- | --- | --- |
+| `search(condition)` | O(n) | Uses `_findNode` and stops at the first matching data. |
+| `_findNode(condition)` | O(n) | Walks from `head` until the first match or `null`. |
+| `_matches(data, condition)` | O(1) | Calls the predicate or compares by reference. |
+| `insertAfter(condition, data)` | O(n) | Finding the node is linear; relinking and moving `queue` are O(1). |
+| `delete(condition)` | O(n) | It must find the node and its previous node; relinking is O(1). |
+| `addEnd(data)` | O(1) | `queue` gives direct access to the last node. |
+| `addBegining(data)` | O(1) | Only `head` is relinked. |
+| `iterate(callback)` | O(n) | Visits every data once. |
+| `toArray()` | O(n) | Builds one array entry per node. |
+| `isEmpty()` | O(1) | Reads `head`. |
+| `getSize()` | O(1) | Reads `size`. |
+
+Deleting the tail in a singly linked list requires traversing it because `queue` has no reference to the node before it. The only way to set `queue = previous` is to walk from `head` until `current.next === queue`.
 
 ---
-
-list.js methods:
-
-`buildList`: O(n)  
-`snapshot`: O(n)  
-`runcase`: O(n)
-
----
-
-#### Why removing the tail in a singly linked list requires transversing it?
-
-Because in a singly linked list `queue` is in the last node and for delete `queue` is necesary the previous node.
 
 ### Minireto 4
 
-| Operation | Singly Linked List (with tail pointer) | Array |
+#### Linked list vs array
+
+| Operation | Singly linked list (with tail pointer) | Array |
 | --- | --- | --- |
-| Add at the end | O(1) — `addEnd` appends through `queue` | Amortized O(1) — `push` (O(n) when it resizes) |
-| Add at the beginning | O(1) — `addBegining` only relinks `head` | O(n) — `unshift` shifts all elements |
-| Access attention number k | O(n) — traverse from `head` | O(1) — direct indexing `array[k]` |
-| Search | O(n) — `search` walks the nodes | O(n) — linear scan with `find`/`indexOf` |
-| Delete the first element | O(1) — move `head` to the next node | O(n) — `shift` shifts all elements |
-| Delete the first match | O(n) — locate the node, then relink | O(n) — locate the index, then `splice` |
+| Add at the end | O(1) — `addEnd` links the new node after `queue` and updates `queue`. | Amortized O(1) — `push` appends at the end; it can be O(n) when the array resizes. |
+| Add at the beginning | O(1) — `addBegining` relinks `head` without moving other nodes. | O(n) — `unshift` shifts every existing element one position to the right. |
+| Access attention number k | O(n) — it must traverse from `head` node by node until k. | O(1) — direct index access `array[k]`. |
+| Search | O(n) — `search` walks the list until the first match or `null`. | O(n) — linear scan (`find`/`indexOf`) checks elements until a match. |
+| Delete the first element | O(1) — move `head` to `head.next` and update `queue/size`. | O(n) — `shift` removes index 0 and shifts every remaining element left. |
