@@ -229,3 +229,24 @@ Program order and waits must match the manual table above.
 
 - Urgency average: 8.33 min
 - General average: 58.75 min
+
+### Minireto 7
+
+#### Stack decision
+
+`Stack` is implemented with linked nodes (`Node`) and a `top` reference. It reuses the project structure and keeps `push`, `pop`, `peek`, `isEmpty`, and `getSize` as O(1) operations by touching only the top node.
+
+#### Undo/redo trace (8 steps)
+
+| Step | History | Undo stack (top -> bottom) | Redo stack (top -> bottom) |
+| --- | --- | --- | --- |
+| 1. add A | [Vacunación] | [add Vacunación] | [] |
+| 2. add B | [Vacunación, Control] | [add Control \| add Vacunación] | [] |
+| 3. remove A | [Control] | [remove Vacunación \| add Control \| add Vacunación] | [] |
+| 4. undo | [Vacunación, Control] | [add Control \| add Vacunación] | [remove Vacunación] |
+| 5. undo | [Vacunación] | [add Vacunación] | [add Control \| remove Vacunación] |
+| 6. redo | [Vacunación, Control] | [add Control \| add Vacunación] | [remove Vacunación] |
+| 7. add C | [Vacunación, Control, Desparasitación] | [add Desparasitación \| add Control \| add Vacunación] | [] |
+| 8. redo | [Vacunación, Control, Desparasitación] | [add Desparasitación \| add Control \| add Vacunación] | [] |
+
+Step 8 returns `null` and does not change the history because `add C` cleared the redo stack. `undo()` and `redo()` on empty stacks return `null` without errors.
