@@ -368,3 +368,20 @@ The wrong result `631800` equals `780000 * 0.9 * 0.9`: the discount was applied 
 | `servicesInRange(catalog, 500000, 600000)` | `[]` | No matches |
 
 `findService` stops immediately after the first match because it returns from the service loop and from the recursive subcategory branch without continuing the remaining traversal.
+
+---
+
+### Minireto 11
+
+#### Recursive linked list design (written before implementation)
+
+A linked list is already recursive: a node followed by a smaller linked list. Every helper receives the current node and stops when `node === null`.
+
+| Function | Base case | Reduction | Combination |
+| --- | --- | --- | --- |
+| `countNodesRecursive(node)` | `null` returns `0`. | Calls itself with `node.next`. | `1 + recursiveResult`. |
+| `sumCostsRecursive(node)` | `null` returns `0`. | Calls itself with `node.next`. | `attention.cost + recursiveResult`. |
+| `findNodeRecursive(node, condition)` | `null` returns `null`; a match returns the current node. | Calls itself with `node.next`. | First non-`null` result wins; later nodes are not visited. |
+| `printNodeReverse(node, callback)` | `null` returns without printing. | Calls itself with `node.next` before the callback. | Callback runs while the call stack unwinds, so tail prints first. |
+
+`printReverse` does not allocate an array or an explicit `Stack`. The JavaScript runtime pushes one frame per node; those frames wait in LIFO order and perform the reverse traversal for us.
