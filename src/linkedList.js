@@ -95,15 +95,59 @@ class linkedList {
         }
     }
 
+    indexOf(condition) {
+        let current = this.head;
+        let index = 0;
+
+        while (current !== null) {
+            if (this.matches(current.data, condition)) {
+                return index;
+            }
+
+            current = current.next;
+            index++;
+        }
+
+        return -1;
+    }
+
+    insertAt(index, data) {
+        if (index < 0 || index > this.size) {
+            throw new Error("Index out of range");
+        }
+
+        if (index === 0) {
+            this.addBegining(data);
+            return;
+        }
+
+        if (index === this.size) {
+            this.addEnd(data);
+            return;
+        }
+
+        let previous = this.head;
+        let currentIndex = 0;
+
+        while (currentIndex < index - 1) {
+            previous = previous.next;
+            currentIndex++;
+        }
+
+        const newNode = new Node(data);
+        newNode.next = previous.next;
+        previous.next = newNode;
+        this.size++;
+    }
 
     matches(data, condition) {
         return typeof condition === "function" ? condition(data) : data === condition
     }
 
-    findNode(condition){
+    findNode(condition) {
         let current = this.head
-        while(current!== null ){
-            if(this.matches(current.data, condition)){
+        while (current !== null) {
+            if (this.matches(current.data, condition)) {
                 return current
             }
             current = current.next
