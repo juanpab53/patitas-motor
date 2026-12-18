@@ -277,7 +277,7 @@ Step 8 returns `null` and does not change the history because `add C` cleared th
 
 ---
 
-## Mniretos 9-12
+## Miniretos 9-12
 
 ### Minireto 9
 
@@ -423,3 +423,41 @@ The iterative traversal keeps one `current` variable and one `total`, so its ext
 | `reverse print` | Iterative helper with explicit array/stack when reversal is needed | Heap growth is visible and controllable; the call stack is not. `printReverse()` stays as the exercise implementation for short, controlled histories. |
 
 All recursive methods remain available for design demonstration and verification, but `report.js`, `simulation.js` and `clinicalRecord.js` keep using the iterative engine methods.
+
+### Minireto 12
+
+#### Final integration summary
+
+| MiniReto | Built | Structure chosen | Why |
+| --- | --- | --- | --- |
+| 1 | Attention node chain | `Node` | Direct `data`/`next` links model a sequential history without indexes. |
+| 2 | Add at beginning/end | `linkedList` with `head` and tail `queue` | Both ends are O(1); no array shifting. |
+| 3 | Search, insertAfter, delete | `linkedList` iterative traversal | Stable references and O(1) relinking; traversal is O(n). |
+| 4 | List vs array decision | `linkedList` for histories | Histories grow/read sequentially; array `shift` and middle edits are O(n). |
+| 5 | FIFO turn queue | `Queue` (linked nodes) | `enqueue`/`dequeue` are O(1); avoids array `shift`. |
+| 6 | Morning reception | Two `Queue`s in `Reception` | Urgency before general, FIFO inside each type. |
+| 7 | Undo/redo | Two `Stack`s in `Editor` | LIFO matches “last action first”; push/pop are O(1). |
+| 8 | Full simulation | `Editor` + `clinicalRecord` + `Reception` + `simulation` | Separates domain responsibilities and exercises the whole engine. |
+| 9 | Service hierarchy | Nested objects + recursive catalog functions | The catalog is a tree, so recursion maps to its shape. |
+| 10 | Search, path, package, range | Recursive helpers + one final discount | Finds nested services; applying discount once avoids `631800`. |
+| 11 | Recursive list operations | Iterative methods kept as official | Recursive list traversal uses O(n) call stack and overflowed at 100,000 nodes. |
+| 12 | v1.0 release | `demo.js`, `src/structure`, `src/domain`, `test/todo.js` | One command demonstrates the product; one command gates correctness. |
+
+#### Representative commit per MiniReto
+
+| MiniReto | Commit |
+| --- | --- |
+| 1 | `018a3b9` feat(Node):Add initial implementations of Node class |
+| 2 | `8ea6937` feat(list): New methods for list; `e5636ec` feat(list): Implement buildList and runCase functions for linked list operations |
+| 3 | `9132a9c` feat(linkedList): Add search, insertAfter, and delete methods; update tests and nodes |
+| 4 | `93f005f` docs(README, bitacora): Update documentation for clarity. |
+| 5 | `420a5f1` feat(queue): Add FIFO queue with enqueue and dequeue; `12e8807` test(queue): Add FIFO cases and array benchmark |
+| 6 | `625555d` feat(reception): Add two-queue priority dispatch; `127c6e3` feat(simulation): Simulate priority reception by time events |
+| 7 | `09af0e1` feat(stack): Add LIFO stack with constant-time operations; `b01269b` feat(editor): Add undo and redo actions over clinical record |
+| 8 | `f39ea69` feat(simulation): Integrate editor history and empty-room validation; `9e17e6f` feat(v0.2): The entire engine of Patitas v0.2 completed |
+| 9 | `3026805` docs(bitacora): Add recursive catalog design; `c41a37f` feat(catalog): Add nested service catalog and recursive functions |
+| 10 | `7ad5253` docs(bitacora): Add recursive search design and discount error analysis; `8ec22fb` feat(catalog): Add recursive search, path, package and range functions |
+| 11 | `2c83815` docs(bitacora): Add recursive linked list design; `491ae34` feat(linkedList): Add recursive history operations; `a9ff673` test(list): Compare recursive and iterative linked list operations |
+| 12 | pending local commit for v1.0 release artifacts |
+
+No history was squashed; each MiniReto keeps at least one representative commit.
