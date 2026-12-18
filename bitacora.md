@@ -6,6 +6,8 @@ Space where technical decisions and deliverables are explained regarding.
 
     Here are the works for the first day.
 
+---
+
 ### Minireto 1
 
 Node map:
@@ -25,6 +27,8 @@ Initial states of the nodes:
 | 1 | date: 02/02, reason: Vacunación, veterinarian: Dra.Ríos, cost: 85000 | Node 2 |
 | 2 | date: 15/03, reason: Control de peso, veterinarian: Dr. Gómez, cost: 40000 | Node 3 |
 | 3 | date: 20/05, reason: Limpieza dental, veterinarian: Dra.Ríos, cost: 150000 | null |
+
+---
 
 ### Minireto 2
 
@@ -75,36 +79,13 @@ Add at the end
         ↓                                          ↓
         [Node 1] → [Node 2] → [Node 3] → [New Node] → NULL
 
+---
+
 ### Minireto 3
-
-linkedList.js methods:
-
-`Constructor`: O(1)  
-`addEnd`: O(1)  
-`addBegining`: O(1)  
-`search`: O(n)  
-`insertAfter`: O(n)  
-`delete`: O(n)  
-`iterate`: O(n)  
-`toArray`: O(n)  
-`isEmpty`: O(1)  
-`getSize`: O(1)  
-
----
-
-list.js methods:
-
-`buildList`: O(n)  
-`snapshot`: O(n)  
-`runcase`: O(n)
-
----
 
 #### Why removing the tail in a singly linked list requires transversing it?
 
 Because in a singly linked list `queue` is in the last node and for delete `queue` is necesary the previous node.
-
-### Minireto 4
 
 #### Delete the head
 
