@@ -106,11 +106,68 @@ Because in a singly linked list `queue` is in the last node and for delete `queu
 
 ### Minireto 4
 
-| Operation | Singly Linked List (with tail pointer) | Array |
+#### Delete the head
+
+    Head        Queue
+     ↓            ↓
+    [A] → [B] → [C] → null
+
+    previous = null, current = [A]
+
+    Head  Queue
+     ↓     ↓
+    [B] → [C] → null
+
+`head = [B]`, `[A].next = null`, `size--` and `queue` remains `[C]`.
+
+#### Delete a middle node
+
+    Head       Queue
+     ↓           ↓
+    [A] → [B] → [C] → null
+
+    previous = [A], current = [B]
+
+    Head  Queue
+     ↓      ↓
+    [A] → [C] → null
+
+`[A].next = [C]`, `[B].next = null` and `size--`.
+
+#### Delete the tail
+
+    Head        Queue
+     ↓           ↓
+    [A] → [B] → [C] → null
+
+    previous = [B], current = [C]
+
+    Head   Queue
+     ↓      ↓
+    [A] → [B] → null
+
+`[B].next = null`, `queue = [B]`, `[C].next = null` and `size--`.
+
+#### Empty, single node and missing data
+
+- Empty list: `head` and `queue` are `null`; `delete` returns `null` and `size` stays `0`.
+- Single node: `head = null`, `queue = null`, `size = 0` and the removed data is returned.
+- Missing data: traversal ends with `current === null`; no reference or `size` changes and `delete` returns `null`.
+
+#### Complexity
+
+| Method | Complexity | Why |
 | --- | --- | --- |
-| Add at the end | O(1) — `addEnd` appends through `queue` | Amortized O(1) — `push` (O(n) when it resizes) |
-| Add at the beginning | O(1) — `addBegining` only relinks `head` | O(n) — `unshift` shifts all elements |
-| Access attention number k | O(n) — traverse from `head` | O(1) — direct indexing `array[k]` |
-| Search | O(n) — `search` walks the nodes | O(n) — linear scan with `find`/`indexOf` |
-| Delete the first element | O(1) — move `head` to the next node | O(n) — `shift` shifts all elements |
-| Delete the first match | O(n) — locate the node, then relink | O(n) — locate the index, then `splice` |
+| `search(condition)` | O(n) | Uses `_findNode` and stops at the first matching data. |
+| `_findNode(condition)` | O(n) | Walks from `head` until the first match or `null`. |
+| `_matches(data, condition)` | O(1) | Calls the predicate or compares by reference. |
+| `insertAfter(condition, data)` | O(n) | Finding the node is linear; relinking and moving `queue` are O(1). |
+| `delete(condition)` | O(n) | It must find the node and its previous node; relinking is O(1). |
+| `addEnd(data)` | O(1) | `queue` gives direct access to the last node. |
+| `addBegining(data)` | O(1) | Only `head` is relinked. |
+| `iterate(callback)` | O(n) | Visits every data once. |
+| `toArray()` | O(n) | Builds one array entry per node. |
+| `isEmpty()` | O(1) | Reads `head`. |
+| `getSize()` | O(1) | Reads `size`. |
+
+Deleting the tail in a singly linked list requires traversing it because `queue` has no reference to the node before it. The only way to set `queue = previous` is to walk from `head` until `current.next === queue`.

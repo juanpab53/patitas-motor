@@ -33,10 +33,10 @@ function formatAttention(value, indent = "  ") {
     }
 
     return [
-        `${indent}Fecha: ${data.date}`,
-        `${indent}Motivo: ${data.reason}`,
-        `${indent}Veterinario: ${data.veterinarian}`,
-        `${indent}Costo: ${data.cost}`,
+        `${indent}Date: ${data.date}`,
+        `${indent}Reason: ${data.reason}`,
+        `${indent}Veterinarian: ${data.veterinarian}`,
+        `${indent}Cost: ${data.cost}`,
     ].join("\n");
 }
 
@@ -52,12 +52,13 @@ function formatList(list) {
         .join("\n");
 
     return [
-        `  Tamaño: ${list.getSize()}`,
-        "  Cabeza:",
+        `  Size: ${list.getSize()}`,
+        "  Head:",
         formatAttention(list.head === null ? null : list.head.data, "    "),
-        "  Cola:",
+        "  Tail:",
         formatAttention(list.queue === null ? null : list.queue.data, "    "),
-        "  Nodos:",
+        `  Tail.next: ${list.queue === null || list.queue.next === null ? "null" : formatSummary(list.queue.next.data)}`,
+        "  Nodes:",
         nodes,
     ].join("\n").trimEnd();
 }
@@ -71,36 +72,37 @@ function runCase(title, initialValues, operation, args) {
     const description = `${operation}(${args.map(formatSummary).join(", ")})`;
 
     console.log(`\n=== ${title} ===`);
-    showState("Estado inicial:", list);
+    showState("Initial state:", list);
 
-    try {
-        list[operation](...args);
-        console.log();
-        showState(`Después de ${description}:`, list);
-    } catch (error) {
-        console.log(`\nDespués de ${description}: ${error.message}`);
-        showState("Estado tras el error:", list);
+    const result = list[operation](...args);
+
+    if (operation === "delete") {
+        console.log(`\nResult: ${result === null ? "null" : formatSummary(result)}`);
     }
+
+    console.log();
+    showState(`After ${description}:`, list);
 }
+
 
 // Test for the linked list implementation
 /*
     Add cases
 */
-runCase("1. Lista vacía - addBegining", [], "addBegining", [attention1]);
-runCase("2. Lista vacía - addEnd", [], "addEnd", [attention1]);
-runCase("3. Lista con un nodo - addBegining", [attention1], "addBegining", [attention2]);
-runCase("4. Lista con un nodo - addEnd", [attention1], "addEnd", [attention2]);
-runCase("5. Lista con varios nodos - addBegining", [attention1, attention2, attention3], "addBegining", [attention4]);
-runCase("6. Lista con varios nodos - addEnd", [attention1, attention2, attention3], "addEnd", [attention4]);
+runCase("1. Empty list - addBegining", [], "addBegining", [attention1]);
+runCase("2. Empty list - addEnd", [], "addEnd", [attention1]);
+runCase("3. List with one node - addBegining", [attention1], "addBegining", [attention2]);
+runCase("4. List with one node - addEnd", [attention1], "addEnd", [attention2]);
+runCase("5. List with multiple nodes - addBegining", [attention1, attention2, attention3], "addBegining", [attention4]);
+runCase("6. List with multiple nodes - addEnd", [attention1, attention2, attention3], "addEnd", [attention4]);
 //Insert after
-runCase("7. Insertar después de un nodo cualquiera", [attention1, attention2, attention3], "insertAfter", [attention2, attention4]);
+runCase("7. Insert after a specific node", [attention1, attention2, attention3], "insertAfter", [attention2, attention4]);
 
 /*
     Delete cases
 */
-runCase("8. Eliminar en una lista vacía", [], "delete", [attention1]);
-runCase("9. Eliminar el único nodo", [attention1], "delete", [attention1]);
-runCase("10. Eliminar la cabeza", [attention1, attention2, attention3], "delete", [attention1]);
-runCase("11. Eliminar la cola", [attention1, attention2, attention3], "delete", [attention3]);
-runCase("12. Eliminar algo que no existe", [attention1, attention2, attention3], "delete", [missingAttention]);
+runCase("8. Delete from an empty list", [], "delete", [attention1]);
+runCase("9. Delete the only node", [attention1], "delete", [attention1]);
+runCase("10. Delete the head", [attention1, attention2, attention3], "delete", [attention1]);
+runCase("11. Delete the tail", [attention1, attention2, attention3], "delete", [attention3]);
+runCase("12. Delete a node that doesn't exist", [attention1, attention2, attention3], "delete", [missingAttention]);
