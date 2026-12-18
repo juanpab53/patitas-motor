@@ -165,6 +165,8 @@ Deleting the tail in a singly linked list requires traversing it because `queue`
 
 ---
 
+## Miniretos 5-8
+
 ### Minireto 5
 
 #### Queue state (FIFO)
@@ -272,3 +274,19 @@ Step 8 returns `null` and does not change the history because `add C` cleared th
 | `clinicalRecord` (`Map` + lists) | Indexed access + sequential history | Indexes one linked history per pet name. | Map lookup/create + `addEnd`: O(1) average. |
 | `Reception` | Priority over two FIFOs | Urgency queue before general queue, FIFO inside each. | `registerArrival`/`callNext`/`hasWaitingTurns`: O(1). |
 | `Editor` | Reversible actions (two stacks) | Registers/removes attentions and supports undo/redo. | `add`/`undo`/`redo`: O(1) stack ops + list operation used; `remove`: O(n) to locate by condition. |
+
+---
+
+## Mniretos 9-12
+
+### Minireto 9
+
+#### Recursive design (written before implementation)
+
+| Function | Base case | Reduction | Combination |
+| --- | --- | --- | --- |
+| `countServices(category)` | A category with empty `subcategories` adds only its own `services.length`; the loop does nothing. | `for...of` over `subcategories`, calling `countServices(subcategory)`. | `total += recursiveResult` for every subcategory. |
+| `listCatalog(category, level)` | A category with empty `services` and `subcategories` only prints its own name. | `for...of` over `services` and `subcategories`, calling `listCatalog(subcategory, level + 1)`. | Sequential output with deeper indentation using `" ".repeat((level + 1) * 2)`. |
+| `depth(category)` | A category without `subcategories` has depth `1` (its own level). | `for...of` over `subcategories`, calling `depth(subcategory)`. | `maxDepth = Math.max(maxDepth, subcategoryDepth + 1)`. |
+
+Depth convention: the root catalog is level 1. Original expected values: `countServices(catalog) = 9`, `depth(catalog) = 3`. After adding `Oftalmología` inside `Consultas > Especializada`: `countServices(extendedCatalog) = 10`, `depth(extendedCatalog) = 4`.
